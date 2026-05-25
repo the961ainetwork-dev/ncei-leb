@@ -1,0 +1,228 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
+import { C, F, col, row } from '../tokens';
+import { Eye, EyeOff, ArrowRight, CheckCircle } from 'lucide-react';
+
+export default function AuthPage() {
+  const [mode, setMode] = useState('signin'); // signin | signup
+  const [form, setForm] = useState({ name:'', email:'', org:'', role:'founder', password:'', confirm:'', training20:false });
+  const [showPw, setShowPw] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  const set = (k,v) => { setForm(f=>({...f,[k]:v})); setErrors(e=>({...e,[k]:''})); };
+
+  const validate = () => {
+    const e = {};
+    if (!form.email) e.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email';
+    if (!form.password || form.password.length < 8) e.password = 'Minimum 8 characters';
+    if (mode === 'signup') {
+      if (!form.name) e.name = 'Full name is required';
+      if (form.password !== form.confirm) e.confirm = 'Passwords do not match';
+      if (!form.training20) e.training20 = 'You must acknowledge the 20% training requirement';
+    }
+    return e;
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const errs = validate();
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setLoading(true);
+    setTimeout(() => {
+      signIn({ name: form.name || form.email.split('@')[0], email: form.email, org: form.org, role: form.role });
+      navigate('/dashboard');
+    }, 800);
+  };
+
+  const inp = (extra={}) => ({
+    width: '100%', padding: '12px 16px', border: `1.5px solid ${C.border}`,
+    borderRadius: 9, fontSize: 14, color: C.text, background: C.white, outline: 'none',
+    fontFamily: F.body, transition: 'border-color .15s',
+    ...extra,
+  });
+
+  return (
+    <div style={{ minHeight:'100vh', background: C.navy, display:'flex', alignItems:'stretch' }}>
+      {/* Left panel */}
+      <div style={{ width: '45%', background: `linear-gradient(145deg, ${C.navyDark} 0%, ${C.navy} 60%, ${C.navyMid} 100%)`,
+        display:'flex', flexDirection:'column', justifyContent:'space-between', padding:'56px 52px', position:'relative', overflow:'hidden' }}>
+        {/* Decorative circles */}
+        <div style={{ position:'absolute', top:-80, left:-80, width:320, height:320, borderRadius:'50%', border:`1px solid ${C.gold}22`, pointerEvents:'none' }}/>
+        <div style={{ position:'absolute', top:40, left:40, width:220, height:220, borderRadius:'50%', border:`1px solid ${C.gold}18`, pointerEvents:'none' }}/>
+        <div style={{ position:'absolute', bottom:-60, right:-60, width:280, height:280, borderRadius:'50%', border:`1px solid ${C.gold}22`, pointerEvents:'none' }}/>
+
+        {/* Logo */}
+        <div>
+          <div style={{ ...row(10), marginBottom: 8 }}>
+            <div style={{ width:44, height:44, borderRadius:10, background:C.gold, display:'flex', alignItems:'center', justifyContent:'center' }}>
+              <span style={{ fontFamily:F.display, fontSize:22, fontWeight:900, color:C.navy }}>N</span>
+            </div>
+            <div>
+              <div style={{ fontFamily:F.mono, fontSize:11, color:`${C.gold}BB`, letterSpacing:2.5, fontWeight:500 }}>REG. 2220</div>
+              <div style={{ fontFamily:F.body, fontSize:13, fontWeight:700, color:C.white, letterSpacing:0.3 }}>NCEI Lebanon</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Hero text */}
+        <div className="anim-fade-up">
+          <div style={{ fontFamily:F.mono, fontSize:11, color:C.gold, letterSpacing:3, marginBottom:18, textTransform:'uppercase' }}>
+            National Council for Entrepreneurship & Innovation
+          </div>
+          <h1 style={{ fontFamily:F.display, fontSize:42, fontWeight:900, color:C.white, lineHeight:1.15, marginBottom:20 }}>
+            Building Lebanon's<br/>
+            <span style={{ color:C.gold }}>Innovation</span><br/>
+            Economy.
+          </h1>
+          <p style={{ fontSize:15, color:`${C.white}99`, lineHeight:1.75, maxWidth:360 }}>
+            Join the national network of entrepreneurs, innovators and ecosystem builders committed to Lebanon's resilient economic future.
+          </p>
+        </div>
+
+        {/* Feature bullets */}
+        <div style={{ ...col(12) }} className="anim-fade-up">
+          {[
+            'AI Cohort incubation programmes',
+            'Entrepreneurial Yellow Pages directory',
+            'National Ground Network across Lebanon',
+            '20% structured training mandate',
+          ].map((f,i) => (
+            <div key={i} style={{ ...row(10) }}>
+              <div style={{ width:18, height:18, borderRadius:'50%', background:`${C.gold}25`, border:`1px solid ${C.gold}55`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <CheckCircle size={11} color={C.gold}/>
+              </div>
+              <span style={{ fontSize:13, color:`${C.white}BB` }}>{f}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Right panel — form */}
+      <div style={{ flex:1, background:C.cream, display:'flex', alignItems:'center', justifyContent:'center', padding:'40px 48px' }}>
+        <div style={{ width:'100%', maxWidth:440 }} className="anim-fade-up">
+          {/* Tab switcher */}
+          <div style={{ ...row(0), background:C.white, border:`1px solid ${C.border}`, borderRadius:12, padding:4, marginBottom:32 }}>
+            {['signin','signup'].map(m => (
+              <button key={m} onClick={()=>{ setMode(m); setErrors({}); }} style={{
+                flex:1, padding:'10px 0', borderRadius:9, border:'none', fontSize:13, fontWeight:700,
+                background: mode===m ? C.navy : 'transparent',
+                color: mode===m ? C.white : C.textSec,
+                transition:'all .2s',
+              }}>
+                {m==='signin' ? 'Sign In' : 'Create Account'}
+              </button>
+            ))}
+          </div>
+
+          <h2 style={{ fontFamily:F.display, fontSize:26, fontWeight:900, color:C.navy, marginBottom:6 }}>
+            {mode==='signin' ? 'Welcome back' : 'Join NCEI Lebanon'}
+          </h2>
+          <p style={{ fontSize:13, color:C.textSec, marginBottom:28 }}>
+            {mode==='signin' ? 'Sign in to access the NCEI portal.' : 'Create your account to apply for incubation, access services and join the network.'}
+          </p>
+
+          <form onSubmit={submit} style={{ ...col(16) }}>
+            {mode==='signup' && (
+              <div style={{ ...col(6) }}>
+                <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>FULL NAME</label>
+                <input style={{ ...inp(errors.name?{borderColor:C.danger}:{}) }} placeholder="Your full name"
+                  value={form.name} onChange={e=>set('name',e.target.value)}
+                  onFocus={e=>e.target.style.borderColor=C.gold} onBlur={e=>e.target.style.borderColor=errors.name?C.danger:C.border}/>
+                {errors.name && <span style={{ fontSize:11, color:C.danger }}>{errors.name}</span>}
+              </div>
+            )}
+
+            <div style={{ ...col(6) }}>
+              <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>EMAIL ADDRESS</label>
+              <input style={{ ...inp(errors.email?{borderColor:C.danger}:{}) }} type="email" placeholder="you@example.com"
+                value={form.email} onChange={e=>set('email',e.target.value)}
+                onFocus={e=>e.target.style.borderColor=C.gold} onBlur={e=>e.target.style.borderColor=errors.email?C.danger:C.border}/>
+              {errors.email && <span style={{ fontSize:11, color:C.danger }}>{errors.email}</span>}
+            </div>
+
+            {mode==='signup' && (
+              <>
+                <div style={{ ...col(6) }}>
+                  <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>ORGANISATION / STARTUP</label>
+                  <input style={inp()} placeholder="Your company or startup name"
+                    value={form.org} onChange={e=>set('org',e.target.value)}
+                    onFocus={e=>e.target.style.borderColor=C.gold} onBlur={e=>e.target.style.borderColor=C.border}/>
+                </div>
+                <div style={{ ...col(6) }}>
+                  <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>YOUR ROLE</label>
+                  <select style={{ ...inp() }} value={form.role} onChange={e=>set('role',e.target.value)}>
+                    <option value="founder">Founder / Co-founder</option>
+                    <option value="mentor">Mentor / Advisor</option>
+                    <option value="investor">Investor / Angel</option>
+                    <option value="partner">Service Provider / Partner</option>
+                    <option value="student">Student / Researcher</option>
+                  </select>
+                </div>
+              </>
+            )}
+
+            <div style={{ ...col(6) }}>
+              <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>PASSWORD</label>
+              <div style={{ position:'relative' }}>
+                <input style={{ ...inp(errors.password?{borderColor:C.danger}:{}, {paddingRight:44}) }}
+                  type={showPw?'text':'password'} placeholder={mode==='signin'?'Your password':'Minimum 8 characters'}
+                  value={form.password} onChange={e=>set('password',e.target.value)}
+                  onFocus={e=>e.target.style.borderColor=C.gold} onBlur={e=>e.target.style.borderColor=errors.password?C.danger:C.border}/>
+                <button type="button" onClick={()=>setShowPw(v=>!v)} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%)', border:'none', background:'transparent', color:C.textMuted, padding:0 }}>
+                  {showPw ? <EyeOff size={16}/> : <Eye size={16}/>}
+                </button>
+              </div>
+              {errors.password && <span style={{ fontSize:11, color:C.danger }}>{errors.password}</span>}
+            </div>
+
+            {mode==='signup' && (
+              <>
+                <div style={{ ...col(6) }}>
+                  <label style={{ fontSize:12, fontWeight:700, color:C.textSec, letterSpacing:0.5 }}>CONFIRM PASSWORD</label>
+                  <input style={{ ...inp(errors.confirm?{borderColor:C.danger}:{}) }} type="password" placeholder="Repeat your password"
+                    value={form.confirm} onChange={e=>set('confirm',e.target.value)}
+                    onFocus={e=>e.target.style.borderColor=C.gold} onBlur={e=>e.target.style.borderColor=errors.confirm?C.danger:C.border}/>
+                  {errors.confirm && <span style={{ fontSize:11, color:C.danger }}>{errors.confirm}</span>}
+                </div>
+
+                {/* 20% training acknowledgement */}
+                <div style={{ background: errors.training20 ? C.dangerBg : `${C.gold}15`, border:`1.5px solid ${errors.training20 ? C.danger : C.gold}44`, borderRadius:10, padding:'14px 16px' }}>
+                  <label style={{ ...row(12), cursor:'pointer' }}>
+                    <input type="checkbox" checked={form.training20} onChange={e=>set('training20',e.target.checked)}
+                      style={{ width:16, height:16, accentColor:C.gold, flexShrink:0 }}/>
+                    <span style={{ fontSize:12, color:C.text, lineHeight:1.6 }}>
+                      <strong>I acknowledge the 20% Training Requirement.</strong> I understand that as an NCEI incubatee, a minimum of 20% of my participation time must be dedicated to structured training and skill-development workshops as mandated by NCEI's operational policy.
+                    </span>
+                  </label>
+                  {errors.training20 && <p style={{ fontSize:11, color:C.danger, marginTop:6 }}>{errors.training20}</p>}
+                </div>
+              </>
+            )}
+
+            <button type="submit" disabled={loading} style={{
+              width:'100%', padding:'14px 0', borderRadius:10, border:'none',
+              background: loading ? C.textMuted : C.navy, color:C.white,
+              fontSize:14, fontWeight:700, letterSpacing:0.3,
+              display:'flex', alignItems:'center', justifyContent:'center', gap:8,
+              transition:'background .2s',
+            }}>
+              {loading ? 'Please wait…' : mode==='signin' ? 'Sign In to Portal' : 'Create My Account'}
+              {!loading && <ArrowRight size={16}/>}
+            </button>
+
+            {mode==='signin' && (
+              <p style={{ textAlign:'center', fontSize:12, color:C.textMuted }}>
+                Demo: use any email + 8-char password.<br/>Admin: admin@ncei.lb
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

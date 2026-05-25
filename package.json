@@ -1,0 +1,149 @@
+import { C, F, row, col, card } from '../tokens';
+import { CheckCircle, ExternalLink } from 'lucide-react';
+
+export default function AboutPage() {
+  const values = [
+    { icon:'🌱', title:'Resilience', desc:'Building an economic foundation that withstands Lebanon\'s unique challenges through innovation and entrepreneurship.' },
+    { icon:'🤝', title:'Collaboration', desc:'Connecting founders, mentors, investors and institutions across all Lebanese territories.' },
+    { icon:'🎓', title:'Capacity Building', desc:'Mandating 20% structured training for every incubatee to ensure sustainable professional development.' },
+    { icon:'🔬', title:'Innovation', desc:'Prioritising AI, deep tech and emerging technologies that position Lebanon as a regional innovation hub.' },
+  ];
+
+  const board = [
+    { name:'H.E. Dr. Ramzi Jreij', role:'President, NCEI Lebanon', note:'Former Minister of Information' },
+    { name:'Eng. Nabil Itani', role:'Vice President, Infrastructure', note:'Urban & Digital Infrastructure Expert' },
+    { name:'Dr. Maha Salam', role:'Head of Incubation', note:'AI & Entrepreneurship Researcher, AUB' },
+    { name:'Reem Khoury', role:'Director of Partnerships', note:'Regional Ecosystem Development Lead' },
+    { name:'Fadi Gemayel', role:'Treasurer', note:'Lebanese Industrialists Association' },
+    { name:'Maya Nassar', role:'Secretary General', note:'NGO Governance & Legal Specialist' },
+  ];
+
+  const timeline = [
+    { year:'2019', event:'NCEI Lebanon incorporated under Registration No. 2220' },
+    { year:'2020', event:'First mentorship and training programme launched — 80 founders reached' },
+    { year:'2021', event:'Ground Network expanded to Tripoli, Saida and Bekaa Valley' },
+    { year:'2022', event:'AI Innovation Cohort launched — first AI-focused incubation in Lebanon' },
+    { year:'2023', event:'Entrepreneurial Yellow Pages launched with 25+ verified providers' },
+    { year:'2024', event:'National portal inaugurated — 500+ registered ecosystem members' },
+    { year:'2025', event:'Third AI cohort opens with expanded stipends and cross-border mentorship' },
+  ];
+
+  return (
+    <div style={{ maxWidth:900 }}>
+      {/* Hero */}
+      <div style={{ background:`linear-gradient(135deg,${C.navyDark} 0%,${C.navy} 100%)`, borderRadius:16, padding:'48px 52px', marginBottom:28, position:'relative', overflow:'hidden' }}>
+        <div style={{ position:'absolute', top:-60, right:-60, width:240, height:240, borderRadius:'50%', border:`1px solid ${C.gold}22`, pointerEvents:'none' }}/>
+        <div style={{ position:'absolute', bottom:-40, left:-40, width:180, height:180, borderRadius:'50%', border:`1px solid ${C.gold}18`, pointerEvents:'none' }}/>
+        <div style={{ position:'relative' }}>
+          <div style={{ fontFamily:F.mono, fontSize:11, color:C.gold, letterSpacing:2.5, textTransform:'uppercase', marginBottom:14 }}>
+            National Council for Entrepreneurship &amp; Innovation · Reg. 2220
+          </div>
+          <h1 style={{ fontFamily:F.display, fontSize:36, fontWeight:900, color:C.white, lineHeight:1.2, marginBottom:18, letterSpacing:-0.8 }}>
+            Building Lebanon's<br/>
+            <span style={{ color:C.gold }}>Innovation Economy</span>
+          </h1>
+          <p style={{ fontSize:15, color:`${C.white}BB`, lineHeight:1.8, maxWidth:560 }}>
+            NCEI Lebanon is a registered non-governmental organisation dedicated to creating a resilient entrepreneurial ecosystem across all Lebanese territories — connecting founders, mentors, investors and institutions through structured programmes, a national ground network, and AI-powered incubation cohorts.
+          </p>
+        </div>
+      </div>
+
+      {/* Mission & Vision */}
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14, marginBottom:24 }}>
+        <div style={{ ...card({ padding:'24px 26px', borderLeft:`4px solid ${C.gold}` }) }}>
+          <div style={{ fontFamily:F.mono, fontSize:10, color:C.gold, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>Mission</div>
+          <h2 style={{ fontFamily:F.display, fontSize:20, fontWeight:900, color:C.navy, marginBottom:12 }}>Our Mission</h2>
+          <p style={{ fontSize:13, color:C.textSec, lineHeight:1.8 }}>
+            To build a resilient economic foundation in Lebanon by empowering entrepreneurs and innovators with the skills, networks, capital access, and operational support required to launch and scale impactful ventures — with a particular focus on artificial intelligence, deep technology, and digital transformation.
+          </p>
+        </div>
+        <div style={{ ...card({ padding:'24px 26px', borderLeft:`4px solid ${C.navy}` }) }}>
+          <div style={{ fontFamily:F.mono, fontSize:10, color:C.navy, letterSpacing:2, textTransform:'uppercase', marginBottom:10 }}>Vision</div>
+          <h2 style={{ fontFamily:F.display, fontSize:20, fontWeight:900, color:C.navy, marginBottom:12 }}>Our Vision</h2>
+          <p style={{ fontSize:13, color:C.textSec, lineHeight:1.8 }}>
+            A Lebanon where every aspiring entrepreneur — regardless of region, background or resources — has access to world-class incubation infrastructure, a national mentorship network, and a thriving innovation community that drives sustainable economic growth and positions Lebanon as the technology hub of the Eastern Mediterranean.
+          </p>
+        </div>
+      </div>
+
+      {/* Core values */}
+      <div style={{ marginBottom:24 }}>
+        <h2 style={{ fontFamily:F.display, fontSize:22, fontWeight:900, color:C.navy, marginBottom:18 }}>Core Values</h2>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(2,1fr)', gap:12 }}>
+          {values.map((v,i)=>(
+            <div key={i} style={{ ...card({ padding:'20px 22px' }), ...row(16,'flex-start','flex-start') }}>
+              <div style={{ width:44, height:44, borderRadius:11, background:`${C.gold}15`, border:`1.5px solid ${C.gold}44`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, flexShrink:0 }}>{v.icon}</div>
+              <div>
+                <h3 style={{ fontSize:14, fontWeight:700, color:C.navy, marginBottom:6 }}>{v.title}</h3>
+                <p style={{ fontSize:12, color:C.textSec, lineHeight:1.65 }}>{v.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 20% mandate highlight */}
+      <div style={{ background:`${C.gold}12`, border:`2px solid ${C.gold}44`, borderRadius:14, padding:'24px 28px', marginBottom:24 }}>
+        <div style={{ ...row(12), marginBottom:12 }}>
+          <span style={{ fontSize:28 }}>🎓</span>
+          <div>
+            <div style={{ fontFamily:F.mono, fontSize:10, color:C.gold, letterSpacing:2, textTransform:'uppercase', marginBottom:4 }}>Operational Mandate</div>
+            <h3 style={{ fontFamily:F.display, fontSize:18, fontWeight:900, color:C.navy }}>The 20% Training Requirement</h3>
+          </div>
+        </div>
+        <p style={{ fontSize:13, color:C.textSec, lineHeight:1.8, maxWidth:680 }}>
+          A cornerstone of the NCEI incubation model is the mandatory allocation of <strong>20% of every incubatee's programme time</strong> to structured training and skill-development workshops. This requirement reflects NCEI's belief that technical excellence alone is insufficient — founders must develop leadership, financial literacy, legal awareness and communication skills to build resilient companies. All incubatees sign the 20% Training Mandate Policy (ToR v3.0) as a condition of programme participation, and their progress is tracked throughout the incubation period.
+        </p>
+      </div>
+
+      {/* Board */}
+      <div style={{ marginBottom:24 }}>
+        <h2 style={{ fontFamily:F.display, fontSize:22, fontWeight:900, color:C.navy, marginBottom:18 }}>Board of Directors</h2>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:12 }}>
+          {board.map((b,i)=>(
+            <div key={i} style={{ ...card({ padding:'18px 20px' }), ...row(14,'flex-start','flex-start') }}>
+              <div style={{ width:40, height:40, borderRadius:10, background:C.navy, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <span style={{ fontSize:13, fontWeight:800, color:C.gold }}>{b.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span>
+              </div>
+              <div>
+                <p style={{ fontSize:13, fontWeight:700, color:C.navy, marginBottom:3 }}>{b.name}</p>
+                <p style={{ fontSize:11, color:C.gold, fontWeight:600, marginBottom:3 }}>{b.role}</p>
+                <p style={{ fontSize:11, color:C.textMuted }}>{b.note}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div style={{ marginBottom:24 }}>
+        <h2 style={{ fontFamily:F.display, fontSize:22, fontWeight:900, color:C.navy, marginBottom:18 }}>Our Journey</h2>
+        <div style={{ ...card({ padding:'22px 28px' }) }}>
+          {timeline.map((t,i)=>(
+            <div key={i} style={{ ...row(20,'flex-start','flex-start'), padding:'10px 0', borderBottom:i<timeline.length-1?`1px solid ${C.border}`:'none' }}>
+              <div style={{ fontFamily:F.mono, fontSize:13, fontWeight:700, color:C.gold, flexShrink:0, width:44 }}>{t.year}</div>
+              <div style={{ width:1, alignSelf:'stretch', background:C.border, flexShrink:0 }}/>
+              <div style={{ ...row(10), flex:1 }}>
+                <CheckCircle size={14} color={C.success} style={{ flexShrink:0 }}/>
+                <p style={{ fontSize:13, color:C.text, lineHeight:1.5 }}>{t.event}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Registration & legal */}
+      <div style={{ ...card({ padding:'20px 24px', background:C.cream, border:`1px solid ${C.borderDark}` }), ...row(0,'space-between','flex-start') }}>
+        <div>
+          <div style={{ fontFamily:F.mono, fontSize:10, color:C.textMuted, letterSpacing:1.5, textTransform:'uppercase', marginBottom:6 }}>Legal Identity</div>
+          <p style={{ fontSize:13, color:C.navy, fontWeight:600, marginBottom:4 }}>National Council for Entrepreneurship &amp; Innovation — Lebanon</p>
+          <p style={{ fontSize:12, color:C.textSec }}>Registration No. <strong>2220</strong> · Non-Governmental Organisation · Republic of Lebanon</p>
+          <p style={{ fontSize:12, color:C.textSec, marginTop:2 }}>Ministry of Interior &amp; Municipalities — NGO Registry</p>
+        </div>
+        <a href="mailto:info@ncei.lb" style={{ ...row(6), padding:'9px 18px', borderRadius:9, border:`1.5px solid ${C.navy}`, background:'transparent', color:C.navy, fontSize:12, fontWeight:700, cursor:'pointer', flexShrink:0 }}>
+          <ExternalLink size={14}/> Contact NCEI
+        </a>
+      </div>
+    </div>
+  );
+}

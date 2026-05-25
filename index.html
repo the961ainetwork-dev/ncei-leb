@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { C, F, row, col, card } from '../tokens';
+import { TOR_DOCS } from '../data';
+import { FileText, Download, PenLine, Search, CheckCircle } from 'lucide-react';
+
+const CAT_COLORS = { Incubation:[`${C.navy}15`,C.navy], Mentorship:[`${C.gold}15`,C.warning], Partnership:[C.successBg,C.success], 'Yellow Pages':[C.infoBg,C.info], Investment:[C.dangerBg,C.danger], Governance:[`${C.gold}15`,C.warning] };
+
+export default function TorPage() {
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState('All');
+  const [signed, setSigned] = useState(new Set());
+  const [viewing, setViewing] = useState(null);
+  const cats = ['All','Incubation','Mentorship','Partnership','Yellow Pages','Investment','Governance'];
+
+  const shown = TOR_DOCS
+    .filter(d=>catFilter==='All'||d.category===catFilter)
+    .filter(d=>!search||d.title.toLowerCase().includes(search.toLowerCase())||d.desc.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div style={{ maxWidth:1050 }}>
+      <div style={{ marginBottom:24 }}>
+        <p style={{ fontFamily:F.mono, fontSize:11, color:C.gold, letterSpacing:2, textTransform:'uppercase', marginBottom:6 }}>NCEI Lebanon</p>
+        <h1 style={{ fontFamily:F.display, fontSize:26, fontWeight:900, color:C.navy, marginBottom:6 }}>Terms of Reference Hub</h1>
+        <p style={{ fontSize:14, color:C.textSec }}>Official NCEI legal documents, policies and agreements — searchable, version-controlled and signable.</p>
+      </div>
+
+      {/* Modal */}
+      {viewing && (
+        <div style={{ position:'fixed', inset:0, background:'rgba(27,58,75,.55)', zIndex:9999, display:'flex', alignItems:'center', justifyContent:'center' }}
+          onClick={()=>setViewing(null)}>
+          <div style={{ background:C.white, borderRadius:16, padding:'32px 36px', maxWidth:580, width:'90%', maxHeight:'85vh', overflowY:'auto' }}
+            onClick={e=>e.stopPropagation()}>
+            <div style={{ ...row(0,'space-between'), marginBottom:20 }}>
+              <div>
+                <div style={{ ...row(8), marginBottom:8 }}>
+                  <span style={{ fontSize:11, fontWeight:700, padding:'2px 9px', borderRadius:10,
+                    background:CAT_COLORS[viewing.category]?.[0]||C.cream,
+                    color:CAT_COLORS[viewing.category]?.[1]||C.textSec }}>{viewing.category}</span>
+                  <span style={{ fontFamily:F.mono, fontSize:11, color:C.textMuted }}>{viewing.version}</span>
+                </div>
+                <h2 style={{ fontFamily:F.display, fontSize:18, fontWeight:900, color:C.navy }}>{viewing.title}</h2>
+              </div>
+              <button onClick={()=>setViewing(null)} style={{ border:'none', background:C.cream, borderRadius:7, padding:'6px 10px', cursor:'pointer', color:C.textSec }}>✕</button>
+            </div>
+            <p style={{ fontSize:13, color:C.textSec, lineHeight:1.75, marginBottom:24 }}>{viewing.desc}</p>
+            <div style={{ background:C.cream, borderRadius:10, padding:'18px 20px', marginBottom:20 }}>
+              <p style={{ fontSize:12, color:C.textMuted, fontFamily:F.mono, marginBottom:4 }}>DOCUMENT CONTENT</p>
+              <p style={{ fontSize:12, color:C.textSec, lineHeight:1.8 }}>
+                [In a production environment, the full document text, clauses, and annexes would render here. This document is version-controlled and any updates are tracked with a full audit trail.]
+              </p>
+            </div>
+            <div style={{ ...row(10) }}>
+              <button style={{ flex:1, ...row(8,'center'), padding:'11px 0', borderRadius:9, border:`1px solid ${C.border}`, background:C.white, color:C.navy, fontSize:13, fontWeight:700, cursor:'pointer' }}>
+                <Download size={15}/> Download PDF
+              </button>
+              {viewing.signable && (
+                <button onClick={()=>{ setSigned(s=>{const n=new Set(s);n.add(viewing.id);return n;}); setViewing(null); }} style={{ flex:1, ...row(8,'center'), padding:'11px 0', borderRadius:9, border:'none', background:signed.has(viewing.id)?C.successBg:C.navy, color:signed.has(viewing.id)?C.success:C.white, fontSize:13, fontWeight:700, cursor:'pointer' }}>
+                  {signed.has(viewing.id)?<><CheckCircle size={15}/>Signed</>:<><PenLine size={15}/>Sign Digitally</>}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stats */}
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:22 }}>
+        {[
+          {l:'Total Documents', v:TOR_DOCS.length},
+          {l:'Signable Documents', v:TOR_DOCS.filter(d=>d.signable).length},
+          {l:'Documents Signed', v:signed.size},
+        ].map((m,i)=>(
+          <div key={i} style={{ ...card({ padding:'16px 18px' }) }}>
+            <p style={{ fontFamily:F.display, fontSize:26, fontWeight:900, color:C.navy, margin:'0 0 3px', letterSpacing:-1 }}>{m.v}</p>
+            <p style={{ fontSize:11, color:C.textMuted }}>{m.l}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Filters */}
+      <div style={{ ...card({ padding:'14px 16px' }), marginBottom:16 }}>
+        <div style={{ ...row(6), flexWrap:'wrap', marginBottom:12 }}>
+          {cats.map(c=>(
+            <button key={c} onClick={()=>setCatFilter(c)} style={{ padding:'5px 14px', borderRadius:20, cursor:'pointer', fontSize:12, fontWeight:500, border:`1.5px solid ${catFilter===c?C.navy:C.border}`, background:catFilter===c?C.navy:'transparent', color:catFilter===c?C.white:C.textSec }}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <div style={{ ...row(8), background:C.cream, border:`1px solid ${C.border}`, borderRadius:8, padding:'8px 14px' }}>
+          <Search size={13} color={C.textMuted}/>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search documents…"
+            style={{ border:'none', background:'transparent', fontSize:13, color:C.navy, outline:'none', flex:1 }}/>
+        </div>
+      </div>
+
+      <div style={{ ...col(10) }}>
+        {shown.map(d=>(
+          <div key={d.id} style={{ ...card({ padding:'20px 24px' }), ...row(18), transition:'box-shadow .15s', cursor:'pointer' }}
+            onMouseEnter={e=>e.currentTarget.style.boxShadow='0 4px 18px rgba(0,0,0,.06)'}
+            onMouseLeave={e=>e.currentTarget.style.boxShadow='none'}
+            onClick={()=>setViewing(d)}>
+            <div style={{ width:44, height:44, borderRadius:11, background:CAT_COLORS[d.category]?.[0]||C.cream, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <FileText size={20} color={CAT_COLORS[d.category]?.[1]||C.textSec}/>
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ ...row(8), marginBottom:5 }}>
+                <h3 style={{ fontSize:14, fontWeight:700, color:C.navy }}>{d.title}</h3>
+                {signed.has(d.id) && <span style={{ fontSize:10, fontWeight:700, padding:'2px 7px', borderRadius:10, background:C.successBg, color:C.success }}>✓ Signed</span>}
+                {d.signable && !signed.has(d.id) && <span style={{ fontSize:10, fontWeight:700, padding:'2px 7px', borderRadius:10, background:`${C.gold}20`, color:C.warning }}>Awaiting signature</span>}
+              </div>
+              <p style={{ fontSize:12, color:C.textSec, lineHeight:1.55 }}>{d.desc.slice(0,120)}…</p>
+              <div style={{ ...row(12), marginTop:6 }}>
+                <span style={{ fontSize:11, fontFamily:F.mono, color:C.textMuted }}>{d.version}</span>
+                <span style={{ fontSize:11, color:C.textMuted }}>·</span>
+                <span style={{ fontSize:11, color:C.textMuted }}>Updated {d.date}</span>
+                <span style={{ fontSize:11, color:C.textMuted }}>·</span>
+                <span style={{ fontSize:11, padding:'2px 8px', borderRadius:8, background:CAT_COLORS[d.category]?.[0]||C.cream, color:CAT_COLORS[d.category]?.[1]||C.textSec, fontWeight:500 }}>{d.category}</span>
+              </div>
+            </div>
+            <div style={{ ...row(8), flexShrink:0 }}>
+              <button onClick={e=>{e.stopPropagation();}} style={{ ...row(6), padding:'7px 13px', borderRadius:7, border:`1px solid ${C.border}`, background:C.cream, color:C.textSec, fontSize:11, fontWeight:600, cursor:'pointer' }}>
+                <Download size={13}/> PDF
+              </button>
+              {d.signable && (
+                <button onClick={e=>{e.stopPropagation();setSigned(s=>{const n=new Set(s);signed.has(d.id)?n.delete(d.id):n.add(d.id);return n;});}} style={{
+                  ...row(6), padding:'7px 13px', borderRadius:7, border:'none', fontSize:11, fontWeight:600, cursor:'pointer',
+                  background:signed.has(d.id)?C.successBg:C.navy, color:signed.has(d.id)?C.success:C.white,
+                }}>
+                  {signed.has(d.id)?<><CheckCircle size={13}/>Signed</>:<><PenLine size={13}/>Sign</>}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
